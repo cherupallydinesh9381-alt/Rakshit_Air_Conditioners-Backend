@@ -1,0 +1,114 @@
+const Enquiry = require('../../../models/Enquiry');
+const asyncHandler = require('../../../middleware/asyncHandler');
+const ErrorResponse = require('../../../utils/errorResponse');
+
+// @desc    Get all enquiries
+// @route   GET /api/enquiries
+// @access  Private (Admin)
+// exports.getEnquiries = asyncHandler(async (req, res, next) => {
+//   const page = parseInt(req.query.page, 10) || 1;
+//   const limit = parseInt(req.query.limit, 10) || 10;
+//   const startIndex = (page - 1) * limit;
+
+//   let matchQuery = {};
+
+//   // Search filter (name, email, message)
+//   if (req.query.search) {
+//     const keyword = req.query.search;
+//     matchQuery.$or = [
+//       { name: { $regex: keyword, $options: 'i' } },
+//       { email: { $regex: keyword, $options: 'i' } },
+//       { message: { $regex: keyword, $options: 'i' } }
+//     ];
+//   }
+
+//   // Status filter
+//   if (req.query.status && req.query.status !== 'All') {
+//     matchQuery.status = req.query.status;
+//   }
+
+//   const results = await Enquiry.aggregate([
+//     { $match: matchQuery },
+//     {
+//       $lookup: {
+//         from: 'products',
+//         localField: 'product',
+//         foreignField: '_id',
+//         as: 'product'
+//       }
+//     },
+//     { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+//     {
+//       $facet: {
+//         metadata: [{ $count: 'total' }],
+//         data: [
+//           { $sort: { createdAt: -1 } },
+//           { $skip: startIndex },
+//           { $limit: limit },
+//           {
+//             $project: {
+//               name: 1,
+//               email: 1,
+//               phone: 1,
+//               message: 1,
+//               status: 1,
+//               variant: 1,
+//               createdAt: 1,
+//               product: {
+//                 _id: 1,
+//                 name: 1,
+//                 image: 1,
+//                 category: 1,
+//                 shortDescription: 1,
+//                 // We find the specific variant details from the variants array
+//                 variantDetails: {
+//                   $arrayElemAt: [
+//                     {
+//                       $filter: {
+//                         input: '$product.variants',
+//                         as: 'v',
+//                         cond: {
+//                           $or: [
+//                             { $eq: ['$$v._id', '$variant'] },
+//                             { $eq: ['$$v.sku', '$variant'] }
+//                           ]
+//                         }
+//                       }
+//                     },
+//                     0
+//                   ]
+//                 }
+//               }
+//             }
+//           }
+//         ]
+//       }
+//     }
+//   ]);
+
+//   const total = results[0].metadata[0] ? results[0].metadata[0].total : 0;
+//   const enquiries = results[0].data;
+
+//   res.status(200).json({
+//     success: true,
+//     count: enquiries.length,
+//     pagination: {
+//       page,
+//       limit,
+//       total,
+//       pages: Math.ceil(total / limit)
+//     },
+//     data: enquiries
+//   });
+// });
+
+// @desc    Create an enquiry
+// @route   POST /api/enquiries
+// @access  Public
+exports.createEnquiry = asyncHandler(async (req, res, next) => {
+  const enquiry = await Enquiry.create(req.body);
+  res.status(201).json({
+    success: true,
+    data: enquiry
+  });
+});
